@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Philippines Calendar 2026</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      
+      background: linear-gradient(135deg, #0038a8 0%, #ffffff 50%, #ce1126 100%);
+      min-height: 100vh;
+      font-family: "Georgia", serif;
+    }
+
+    .overlay {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    h1 {
+      color: #2e7d32; 
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .month-table {
+      background: white;
+      border: 2px solid #2e7d32;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      height: 100%;
+    }
+
+    
+    .month-header {
+      background-color: #2e7d32;
+      color: #ffffff;
+      text-align: center;
+      font-weight: bold;
+      padding: 8px;
+      font-size: 1.1rem;
+    }
+
+    table {
+      margin-bottom: 0;
+      table-layout: fixed;
+    }
+
+   
+    th {
+      background-color: #66bb6a;
+      color: black;
+      font-size: 0.75rem;
+    }
+
+    td {
+      height: 35px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    td:hover {
+      background-color: #a5d6a7;
+      color: #1b5e20;
+      cursor: pointer;
+      transform: scale(1.05);
+    }
+
+ 
+    .sunday {
+      color: #1b5e20;
+      font-weight: bold;
+    }
+
+    .today {
+      background-color: #2e7d32 !important;
+      color: #fff !important;
+      border-radius: 50%;
+    }
+
+    .month-container {
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 992px) {
+      .col-lg-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .col-lg-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+    }
+    .holiday {
+      background-color: #ffeb3b !important;
+      color: #1b5e20 !important;
+      font-weight: bold;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container py-4">
+  <div class="overlay">
+    <h1>2026 Calendar</h1>
+    <div class="row" id="calendar"></div>
+  </div>
+</div>
+
+<script>
+const months = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+const calendar = document.getElementById("calendar");
+const today = new Date();
+
+
+const holidays = {
+  "1-1": "New Year",
+  "4-9": "Araw ng Kagitingan",
+  "5-1": "Labor Day",
+  "6-12": "Independence Day",
+  "8-31": "National Heroes Day",
+  "11-30": "Bonifacio Day",
+  "12-25": "Christmas Day",
+  "12-30": "Rizal Day"
+};
+
+function generateCalendar(year) {
+  months.forEach((month, index) => {
+    const firstDay = new Date(year, index, 1).getDay();
+    const daysInMonth = new Date(year, index + 1, 0).getDate();
+
+    let col = document.createElement("div");
+    col.className = "col-lg-4 col-md-6 month-container";
+
+    let tableHTML = `
+      <div class="month-table">
+        <div class="month-header">${month}</div>
+        <table class="table table-bordered text-center">
+          <thead>
+            <tr>
+              ${days.map(d => `<th>${d}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    let date = 1;
+
+    for (let i = 0; i < 6; i++) {
+      tableHTML += "<tr>";
+
+      for (let j = 0; j < 7; j++) {
+        if (i === 0 && j < firstDay) {
+          tableHTML += "<td></td>";
+        } else if (date > daysInMonth) {
+          tableHTML += "<td></td>";
+        } else {
+          let classes = "";
+
+         
+          const key = `${index+1}-${date}`;
+          if (holidays[key]) classes += " holiday";
+
+          if (j === 0) classes += " sunday";
+
+          if (
+            date === today.getDate() &&
+            index === today.getMonth() &&
+            year === today.getFullYear()
+          ) {
+            classes += " today";
+          }
+
+          const holidayName = holidays[`${index+1}-${date}`] || "";
+          tableHTML += `<td class="${classes}" title="${holidayName}">
+                            <div>${date}</div>
+                            ${holidayName ? `<small style="font-size:0.55rem; display:block; line-height:1;">${holidayName}</small>` : ""}
+                         </td>`;
+          date++;
+        }
+      }
+
+      tableHTML += "</tr>";
+    }
+
+    tableHTML += "</tbody></table></div>";
+
+    col.innerHTML = tableHTML;
+    calendar.appendChild(col);
+  });
+}
+
+generateCalendar(2026);
+</script>
+
+</body>
+</html>
